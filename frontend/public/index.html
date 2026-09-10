@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZupaViz</title>
+    <link rel="icon" href="webb-logo.png" sizes="32x32" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-main: #f8f6f0;
+            --bg-alt: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-glass: rgba(248, 250, 252, 0.85);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-elevated: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --btn-text: #ffffff;
+            
+            --accent-main: #0284c7;
+            --accent-hover: #0369a1;
+            --accent-light: #e0f2fe;
+            --accent-pop: #034f84;
+
+            --status-done: #10b981;
+            --status-working: #f59e0b;
+            --status-stuck: #ef4444;
+            --status-default: #94a3b8;
+        }
+
+        body.dark-theme {
+            --bg-main: #030712;
+            --bg-alt: #080e1a;       
+            --bg-card: #0d1527;      
+            --bg-glass: rgba(3, 7, 18, 0.9);
+            --text-main: #f8fafc;    
+            --text-muted: #94a3b8;   
+            --border-color: #1e293b; 
+            --shadow-elevated: 0 10px 30px -5px rgba(0, 0, 0, 0.8);
+            
+            --accent-light: #082f49; 
+            --accent-pop: #38bdf8;   
+        }
+
+        body.dark-theme [style*="color: var(--accent-pop)"] {
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+        }
+
+        body { background-color: var(--bg-main); color: var(--text-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; transition: background-color 0.3s, color 0.3s; }
+        
+        .custom-card { background-color: transparent; border: none; box-shadow: none; transition: background-color 0.3s, border-color 0.3s; }
+        .custom-btn { background-color: var(--accent-main); color: var(--btn-text); transition: background-color 0.15s ease-in-out; }
+        .custom-btn:hover { background-color: var(--accent-hover); }
+        .hover-btn-alt:hover { background-color: var(--bg-alt); }
+
+        .nav-link-active { color: var(--accent-main) !important; border-bottom: 2px solid var(--accent-main); font-weight: 600; }
+        .nav-btn:hover { opacity: 0.8; }
+
+        .hover-row { transition: background-color 0.15s ease; }
+        .hover-row:hover { background-color: var(--bg-alt) !important; }
+
+        input[type="text"], input[type="date"], select { background-color: var(--bg-main); color: var(--text-main); color-scheme: light dark; }
+        input::placeholder { color: var(--text-muted); }
+
+        .timeline-track { background-color: var(--bg-alt); border-radius: 9999px; overflow: hidden; position: relative; height: 8px; border: 1px solid var(--border-color); }
+        .timeline-fill { background: linear-gradient(90deg, var(--accent-main), var(--accent-hover)); height: 100%; border-radius: 9999px; transition: width 0.4s ease-in-out; }
+
+        /* Större och mjukare animation för de vertikala linjerna */
+        @keyframes waveAnimation {
+            0%, 100% { transform: scaleY(0.3); opacity: 0.3; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+        .wave-bar {
+            width: 4px;
+            height: 28px;
+            background-color: var(--accent-main);
+            border-radius: 9999px;
+            animation: waveAnimation 1.8s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.6s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.9s; }
+        .wave-bar:nth-child(5) { animation-delay: 1.2s; }
+
+        .theme-switch {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 52px;
+            height: 26px;
+            background-color: var(--bg-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .theme-switch .icon {
+            position: absolute;
+            width: 13px;
+            height: 13px;
+            z-index: 1;
+            transition: opacity 0.3s;
+        }
+        .theme-switch .icon-sun { left: 6px; color: #f59e0b; }
+        .theme-switch .icon-moon { right: 6px; color: #94a3b8; }
+        
+        .theme-switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1), background-color 0.3s;
+            z-index: 2;
+        }
+        body.dark-theme .theme-switch-thumb {
+            transform: translateX(26px);
+            background-color: #030712;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <header class="border-b sticky top-0 z-50 backdrop-blur-md transition-colors duration-300" style="border-color: var(--border-color); background-color: var(--bg-glass);">
+        <div class="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="logo.png" alt="ZupaViz Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm">
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-tight" style="color: var(--text-main);">ZupaViz</h1>
+                    <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted);">Project Planning</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <nav class="hidden md:flex space-x-8 text-sm font-medium" style="color: var(--text-muted);">
+                    <button onclick="switchTab('portfolio')" class="nav-btn pb-1 transition" id="btn-portfolio">Portfölj</button>
+                    <button onclick="switchTab('plan')" class="nav-btn nav-link-active pb-1 transition" id="btn-plan">Plan & Gantt</button>
+                    <button onclick="switchTab('resources')" class="nav-btn pb-1 transition" id="btn-resources">Resurser</button>
+                    <button onclick="switchTab('management')" class="nav-btn pb-1 transition" id="btn-management">Management</button>
+                </nav>
+                
+                <div class="w-px h-6 hidden md:block" style="background-color: var(--border-color);"></div>
+                
+                <div class="theme-switch" onclick="toggleTheme()" title="Växla Light/Dark Mode">
+                    <svg class="icon icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="icon icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    <div class="theme-switch-thumb"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-8 space-y-8">
+        
+        <section id="tab-portfolio" class="hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight">Projektportfölj</h2>
+                <p class="text-sm mt-1" style="color: var(--text-muted);">Översikt över strategiska initiativ och företagsgemensamma projekt.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="project-grid"></div>
+        </section>
+
+        <section id="tab-plan" class="space-y-8">
+            <div class="text-center space-y-3 py-6">
+                <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight">Styr tidslinjer med precision.</h2>
+                <p class="text-2xl md:text-4xl font-extrabold" style="color: var(--accent-pop);">Omedelbar kontroll.</p>
+            </div>
+
+            <!-- Animerad separator (endast större pelare, utan bakgrundskort eller sidstreck) -->
+            <div class="flex items-center justify-center my-8 space-x-2.5">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+
+            <div id="gantt-tables-container" class="space-y-6"></div>
+        </section>
+
+        <section id="tab-resources" class="hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight">Resurshierarki</h2>
+                <p class="text-sm mt-1" style="color: var(--text-muted);">Allokering och kapacitetsöversikt per domän och team.</p>
+            </div>
+            <div class="custom-card rounded-2xl overflow-hidden">
+                <table class="w-full text-left text-sm">
+                    <thead class="border-b text-xs uppercase font-semibold tracking-wider" style="border-color: var(--border-color); background-color: var(--accent-light); color: var(--accent-pop);">
+                        <tr><th class="p-4">Domain</th><th class="p-4">Tribe</th><th class="p-4">Team</th><th class="p-4">Resurs</th><th class="p-4">Allokering</th></tr>
+                    </thead>
+                    <tbody id="resources-table-body" class="divide-y" style="border-color: var(--border-color);"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-management" class="hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight">Management Dashboard</h2>
+                <p class="text-sm mt-1" style="color: var(--text-muted);">Övergripande nyckeltal och portföljhälsa.</p>
+            </div>
+            <div class="custom-card p-6 rounded-2xl max-w-sm">
+                <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Portföljstatus</h3>
+                <p class="text-3xl font-extrabold mt-2 text-emerald-500">100% On Track</p>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="add-task-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="custom-card p-8 rounded-3xl max-w-md w-full space-y-5 shadow-2xl">
+            <h3 class="text-lg font-bold tracking-tight" style="color: #38bdf8;">Lägg till ny aktivitet</h3>
+            <div>
+                <label class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Namn</label>
+                <input type="text" id="new-task-name" placeholder="T.ex. Säkerhetsgranskning" class="w-full mt-1.5 p-3 border rounded-xl text-sm outline-none transition focus:border-[var(--accent-main)]" style="border-color: var(--border-color);">
+            </div>
+            <div>
+                <label class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Sektion</label>
+                <select id="new-task-section" class="w-full mt-1.5 p-3 border rounded-xl text-sm outline-none transition focus:border-[var(--accent-main)]" style="border-color: var(--border-color);">
+                    <option value="This month">This month</option>
+                    <option value="Next month">Next month</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Startdatum</label>
+                    <input type="date" id="new-task-start" value="2026-09-01" class="w-full mt-1.5 p-3 border rounded-xl text-sm outline-none focus:border-[var(--accent-main)]" style="border-color: var(--border-color);">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Slutdatum</label>
+                    <input type="date" id="new-task-end" value="2026-09-25" class="w-full mt-1.5 p-3 border rounded-xl text-sm outline-none focus:border-[var(--accent-main)]" style="border-color: var(--border-color);">
+                </div>
+            </div>
+            <div>
+                <label class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Ansvarig (Owner)</label>
+                <input type="text" id="new-task-assignee" placeholder="Namn på person" class="w-full mt-1.5 p-3 border rounded-xl text-sm outline-none transition focus:border-[var(--accent-main)]" style="border-color: var(--border-color);">
+            </div>
+            <div class="flex justify-end space-x-3 pt-4">
+                <button onclick="closeAddTaskModal()" class="hover-btn-alt px-5 py-2.5 text-sm font-semibold rounded-xl transition" style="color: var(--text-muted);">Avbryt</button>
+                <button onclick="saveNewTask()" class="custom-btn px-6 py-2.5 text-sm font-semibold rounded-xl shadow-sm">Spara aktivitet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        if (localStorage.getItem('pph_theme') === 'dark' || (!localStorage.getItem('pph_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.body.classList.add('dark-theme');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('pph_theme', isDark ? 'dark' : 'light');
+        }
+
+        function switchTab(tabId) {
+            ['portfolio', 'plan', 'resources', 'management'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`btn-${t}`).classList.remove('nav-link-active');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`btn-${tabId}`).classList.add('nav-link-active');
+
+            if (tabId === 'portfolio') fetchProjects();
+            if (tabId === 'plan') fetchTasks();
+            if (tabId === 'resources') fetchResources();
+        }
+
+        function calculateTimeProgress(startDateStr, endDateStr) {
+            if (!startDateStr || !endDateStr) return 0;
+            const start = new Date(startDateStr).getTime();
+            const end = new Date(endDateStr).getTime();
+            const now = new Date().getTime();
+
+            if (end <= start) return 100;
+            if (now <= start) return 5;
+            if (now >= end) return 100;
+
+            const totalDuration = end - start;
+            const elapsed = now - start;
+            const percentage = Math.round((elapsed / totalDuration) * 100);
+            
+            return Math.max(5, Math.min(100, percentage));
+        }
+
+        async function fetchProjects() {
+            try {
+                const res = await fetch(`${API_URL}/projects`);
+                const projects = await res.json();
+                document.getElementById('project-grid').innerHTML = projects.map(p => `
+                    <div class="custom-card p-6 rounded-2xl space-y-4">
+                        <h3 class="font-bold text-base tracking-tight">${p.name}</h3>
+                        <p class="text-sm leading-relaxed" style="color: var(--text-muted);">${p.summary}</p>
+                        <div class="text-xs space-y-2 border-t pt-4" style="border-color: var(--border-color); color: var(--text-muted);">
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium">Status</span>
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 font-semibold">${p.status}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium">Budget</span>
+                                <span class="font-semibold" style="color: var(--text-main);">${p.budget.toLocaleString()} SEK</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error("Kunde inte hämta projekt", err);
+            }
+        }
+
+        async function fetchTasks() {
+            try {
+                const res = await fetch(`${API_URL}/projects/1/tasks`);
+                const tasks = await res.json();
+                const container = document.getElementById('gantt-tables-container');
+
+                const sections = {};
+                tasks.forEach(t => {
+                    const sec = t.section || 'This month';
+                    if (!sections[sec]) sections[sec] = [];
+                    sections[sec].push(t);
+                });
+
+                if (Object.keys(sections).length === 0) {
+                    container.innerHTML = `<div class="custom-card p-12 rounded-2xl text-center text-sm" style="color: var(--text-muted);">Inga aktiviteter tillagda ännu. Klicka på "Ny aktivitet" ovanför för att börja.</div>`;
+                    return;
+                }
+
+                container.innerHTML = Object.keys(sections).map(sectionName => `
+                    <div class="custom-card rounded-2xl overflow-hidden mb-6">
+                        <div class="px-6 py-4 font-bold text-xs uppercase tracking-wider flex justify-between items-center border-b" style="border-color: var(--border-color); background-color: var(--bg-alt); color: var(--accent-pop);">
+                            <span class="flex items-center gap-2.5">
+                                <span class="w-2 h-2 rounded-full" style="background-color: var(--accent-main);"></span> ${sectionName}
+                            </span>
+                            <button onclick="openAddTaskModal()" class="custom-btn text-xs font-semibold px-4 py-2 rounded-lg shadow-sm inline-flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                Ny aktivitet
+                            </button>
+                        </div>
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead class="border-b text-xs uppercase font-semibold tracking-wider" style="border-color: var(--border-color); background-color: var(--accent-light); color: var(--accent-pop);">
+                                <tr>
+                                    <th class="p-4 w-1/3">Aktivitet</th>
+                                    <th class="p-4">Owner (Ansvarig)</th>
+                                    <th class="p-4">Tidslinje (Tidsbaserad)</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4">Slutdatum</th>
+                                </tr>
+                            </thead>
+                            <tbody style="border-color: var(--border-color);">
+                                ${sections[sectionName].map(t => {
+                                    let statusBg = 'var(--status-default)';
+                                    let statusText = t.status || 'Working on it';
+                                    if (statusText === 'Done') statusBg = 'var(--status-done)';
+                                    else if (statusText === 'Working on it') statusBg = 'var(--status-working)';
+                                    else if (statusText === 'Stuck') statusBg = 'var(--status-stuck)';
+
+                                    const timeProg = calculateTimeProgress(t.start_date, t.end_date);
+                                    
+                                    const radius = 9;
+                                    const circumference = 2 * Math.PI * radius;
+                                    const dashoffset = circumference - (timeProg / 100) * circumference;
+
+                                    return `
+                                        <tr class="hover-row" style="border-bottom: 2px solid ${statusBg};">
+                                            <td class="p-4 font-medium flex items-center space-x-3">
+                                                <svg class="w-5 h-5 flex-shrink-0 transform -rotate-90" viewBox="0 0 24 24" title="Progress: ${timeProg}%">
+                                                    <circle cx="12" cy="12" r="${radius}" stroke="var(--border-color)" stroke-width="2.5" fill="none" />
+                                                    <circle cx="12" cy="12" r="${radius}" stroke="${statusBg}" stroke-width="2.5" fill="none" 
+                                                            stroke-dasharray="${circumference}" 
+                                                            stroke-dashoffset="${dashoffset}" 
+                                                            stroke-linecap="round" 
+                                                            style="transition: stroke-dashoffset 0.5s ease-in-out;" />
+                                                </svg>
+                                                <span>${t.name}</span>
+                                            </td>
+                                            <td class="p-4">
+                                                <input type="text" value="${t.assignee || ''}" onchange="updateTaskAssignee(${t.id}, this.value)" 
+                                                    class="text-xs font-medium bg-transparent border border-transparent hover:border-[var(--border-color)] focus:border-[var(--accent-main)] rounded-lg px-2.5 py-1.5 w-full transition outline-none" style="background-color: transparent;">
+                                            </td>
+                                            <td class="p-4">
+                                                <div class="w-full timeline-track max-w-[160px]" title="Tidsförlopp: ${timeProg}%">
+                                                    <div class="timeline-fill" style="width: ${timeProg}%;"></div>
+                                                </div>
+                                                <span class="text-[11px] mt-1 block font-medium" style="color: var(--text-muted);">${t.start_date || ''} → ${t.end_date || ''}</span>
+                                            </td>
+                                            <td class="p-4">
+                                                <select onchange="updateTaskStatus(${t.id}, this.value)" class="text-xs font-semibold text-white px-3 py-1.5 rounded-lg border-0 cursor-pointer shadow-sm transition hover:opacity-90 outline-none" style="background-color: ${statusBg};">
+                                                    <option value="Working on it" ${statusText === 'Working on it' ? 'selected' : ''}>Working on it</option>
+                                                    <option value="Done" ${statusText === 'Done' ? 'selected' : ''}>Done</option>
+                                                    <option value="Stuck" ${statusText === 'Stuck' ? 'selected' : ''}>Stuck</option>
+                                                </select>
+                                            </td>
+                                            <td class="p-4 text-xs font-semibold" style="color: var(--text-muted);">${t.end_date ? t.end_date.substring(5) : ''}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error("Kunde inte hämta aktiviteter", err);
+            }
+        }
+
+        async function updateTaskStatus(taskId, newStatus) {
+            try {
+                const res = await fetch(`${API_URL}/tasks/${taskId}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (res.ok) fetchTasks();
+            } catch (err) {
+                console.error("Nätverksfel:", err);
+            }
+        }
+
+        async function updateTaskAssignee(taskId, newAssignee) {
+            try {
+                await fetch(`${API_URL}/tasks/${taskId}/assignee`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ assignee: newAssignee })
+                });
+            } catch (err) {
+                console.error("Fel vid uppdatering av ansvarig", err);
+            }
+        }
+
+        function openAddTaskModal() {
+            document.getElementById('add-task-modal').classList.remove('hidden');
+        }
+        function closeAddTaskModal() {
+            document.getElementById('add-task-modal').classList.add('hidden');
+        }
+
+        async function saveNewTask() {
+            const name = document.getElementById('new-task-name').value;
+            const section = document.getElementById('new-task-section').value;
+            const start_date = document.getElementById('new-task-start').value || '2026-09-01';
+            const end_date = document.getElementById('new-task-end').value || '2026-09-25';
+            const assignee = document.getElementById('new-task-assignee').value || 'Ej tilldelad';
+
+            if (!name) return alert("Fyll i aktivitetsnamn!");
+
+            try {
+                const res = await fetch(`${API_URL}/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ project_id: 1, name, section, start_date, end_date, status: 'Working on it', assignee })
+                });
+
+                if (res.ok) {
+                    document.getElementById('new-task-name').value = '';
+                    document.getElementById('new-task-assignee').value = '';
+                    closeAddTaskModal();
+                    fetchTasks();
+                } else {
+                    const data = await res.json();
+                    alert("Kunde inte spara nya aktiviteten: " + (data.error || 'Okänt fel'));
+                }
+            } catch (err) {
+                console.error("Nätverksfel:", err);
+                alert("Kunde inte nå servern för att spara aktiviteten.");
+            }
+        }
+
+        async function fetchResources() {
+            const res = await fetch(`${API_URL}/resources`);
+            const resources = await res.json();
+            document.getElementById('resources-table-body').innerHTML = resources.map(r => `
+                <tr class="hover-row">
+                    <td class="p-4" style="color: var(--text-muted);">${r.domain}</td>
+                    <td class="p-4" style="color: var(--text-muted);">${r.tribe}</td>
+                    <td class="p-4 font-semibold">${r.team}</td>
+                    <td class="p-4" style="color: var(--text-muted);">${r.name}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-md text-xs font-semibold" style="background-color: var(--accent-light); color: var(--accent-pop);">${r.allocation_pct}%</span></td>
+                </tr>
+            `).join('');
+        }
+
+        fetchProjects();
+        fetchTasks();
+    </script>
+</body>
+</html>
