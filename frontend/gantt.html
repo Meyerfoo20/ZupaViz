@@ -9,16 +9,20 @@
     <style>
         body {
             overflow-x: hidden;
+            background-color: var(--bg-main);
+            color: var(--text-main);
         }
 
+        /* --- System & Layout CSS ---[cite: 1] */
         .gantt-container {
             background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
+            border: 3px solid var(--border-color);
             border-radius: 16px;
             padding: 24px;
             box-shadow: var(--shadow-card);
             max-width: 100%;
             box-sizing: border-box;
+            border-top: 3px solid var(--accent-main);
         }
 
         .gantt-toolbar {
@@ -37,18 +41,24 @@
             flex-wrap: wrap;
         }
 
+        /* --- Dropdown-fält & Sökfält ---[cite: 1] */
         .filter-select, .search-input {
-            padding: 9px 14px;
+            padding: 10px 16px;
             background: var(--bg-alt);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
             color: var(--text-main);
             font-size: 0.85rem;
             outline: none;
-            transition: border-color 0.2s;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+        .filter-select:hover, .search-input:hover {
+            border-color: var(--text-muted);
         }
         .filter-select:focus, .search-input:focus {
             border-color: var(--accent-main);
+            box-shadow: 0 0 0 3px var(--accent-light, rgba(99, 102, 241, 0.15));
         }
 
         .gantt-wrapper {
@@ -204,35 +214,14 @@
             position: absolute;
             height: 34px;
             border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 12px;
-            color: white;
-            font-size: 0.75rem;
-            font-weight: 600;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
             cursor: pointer;
-            overflow: hidden;
             transition: transform 0.2s, filter 0.2s;
             z-index: 2;
         }
         .gantt-bar:hover {
             transform: translateY(-2px);
             filter: brightness(1.1);
-        }
-        .gantt-bar-title {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .gantt-bar-assignee {
-            font-size: 0.65rem;
-            background: rgba(255, 255, 255, 0.25);
-            padding: 2px 6px;
-            border-radius: 4px;
-            margin-left: 8px;
-            white-space: nowrap;
         }
 
         .empty-state {
@@ -241,6 +230,226 @@
             color: var(--text-muted);
             font-size: 0.9rem;
             width: 100%;
+        }
+
+        /* --- Kompakt & Snygg Popup / Modal CSS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 440px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+            transform: translateY(20px) scale(0.97);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            scrollbar-width: thin;
+        }
+
+        .modal-overlay.open .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            letter-spacing: -0.01em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            position: relative;
+        }
+
+        .form-group label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            background: var(--bg-alt);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.25s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-control:hover {
+            border-color: var(--text-muted);
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-main);
+            box-shadow: 0 0 0 3px var(--accent-light, rgba(99, 102, 241, 0.15));
+            background: var(--bg-card);
+        }
+
+        /* --- Kompakt Datumfält & Anpassad Kalender-Popup --- */
+        .date-input-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .date-input-wrapper .form-control {
+            cursor: pointer;
+            padding-right: 36px;
+        }
+
+        .date-input-wrapper i.calendar-trigger-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-main);
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+
+        .custom-calendar-popup {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 14px;
+            z-index: 1100;
+            display: none;
+            box-sizing: border-box;
+            user-select: none;
+            animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .custom-calendar-popup.open {
+            display: block;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .cal-header button {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .cal-header button:hover {
+            background: var(--accent-main);
+            color: #fff;
+            border-color: var(--accent-main);
+        }
+
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: var(--text-main);
+        }
+
+        .cal-day:hover {
+            background: var(--bg-alt);
+            border: 1px solid var(--accent-main);
+        }
+
+        .cal-day.muted {
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        .cal-day.today {
+            border: 1.5px dashed var(--accent-main);
+        }
+
+        .cal-day.selected {
+            background: var(--accent-main);
+            color: #fff;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(99, 102, 241, 0.3);
         }
     </style>
 </head>
@@ -258,7 +467,7 @@
                 <li><a href="index.html"><i class="fa-solid fa-house"></i> <span>Översikt</span></a></li>
                 <li><a href="projekt.html"><i class="fa-solid fa-folder-open"></i> <span>Projekt</span></a></li>
                 <li><a href="gantt.html" class="active"><i class="fa-solid fa-chart-line"></i> <span>Gantt-scheman</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-file-powerpoint"></i> <span>Presentation</span></a></li>
+                <li><a href="presentation.html"><i class="fa-solid fa-file-powerpoint"></i> <span>Presentation</span></a></li>
                 <li><a href="#"><i class="fa-solid fa-users"></i> <span>Team</span></a></li>
             </ul>
 
@@ -272,8 +481,8 @@
             <div class="user-info-wrapper">
                 <div class="avatar" id="sidebarAvatar">RA</div>
                 <div class="user-meta">
-                    <h5 id="sidebarUserName">Rasmus Andersson</h5>
-                    <p id="sidebarUserRole">Enterprise</p>
+                    <h5 id="sidebarUserName">Användare</h5>
+                    <p id="sidebarUserRole">Roll</p>
                 </div>
             </div>
             <button class="logout-btn" id="logoutBtn" title="Logga ut"><i class="fa-solid fa-right-from-bracket"></i></button>
@@ -283,7 +492,7 @@
     <main>
         <header class="main-header">
             <div class="welcome-text">
-                <h1>Gantt-scheman</h1>
+                <h1>Gantt</h1>
                 <p>Interaktiv tidslinje och resurshantering för dina projekt.</p>
             </div>
             <div class="header-actions">
@@ -300,12 +509,6 @@
                 <div class="gantt-filters">
                     <select class="filter-select" id="projectFilter">
                         <option value="all">Alla projekt & aktiviteter</option>
-                    </select>
-                    <select class="filter-select" id="viewMode">
-                        <option value="week">Denna vecka</option>
-                        <option value="month" selected>Månad (Aktuella veckor)</option>
-                        <option value="6months">6 Månader</option>
-                        <option value="all">Alla (Helår)</option>
                     </select>
                     <input type="text" id="searchInput" class="search-input" placeholder="Sök aktivitet...">
                 </div>
@@ -327,10 +530,10 @@
         </div>
     </main>
 
-    <!-- Modal för ny aktivitet -->
+    <!-- Kompakt Modal för ny aktivitet -->
     <div class="modal-overlay" id="taskModal">
         <div class="modal-card">
-            <h3>Lägg till ny aktivitet</h3>
+            <h3><i class="fa-solid fa-calendar-plus" style="margin-right: 8px; color: var(--accent-main);"></i> Lägg till ny aktivitet</h3>
             <form id="taskForm">
                 <div class="form-group">
                     <label for="taskName">Aktivitetsnamn</label>
@@ -338,16 +541,33 @@
                 </div>
                 <div class="form-group">
                     <label for="taskProject">Projekt / Kategori</label>
-                    <input type="text" id="taskProject" class="form-control" placeholder="T.ex. Q3 Rebranding" required>
+                    <select id="taskProject" class="form-control filter-select" style="width: 100%;" required>
+                        <!-- Hämtas dynamiskt från projekt.html via localStorage[cite: 1] -->
+                    </select>
                 </div>
+                
+                <!-- Startdatum med kompakt skräddarsydd kalenderpopup -->
                 <div class="form-group">
-                    <label for="taskStart">Startdatum</label>
-                    <input type="date" id="taskStart" class="form-control" required>
+                    <label for="taskStartInput">Startdatum</label>
+                    <div class="date-input-wrapper" id="startWrapper">
+                        <input type="text" id="taskStartInput" class="form-control" placeholder="ÅÅÅÅ-MM-DD" readonly required>
+                        <i class="fa-regular fa-calendar-days calendar-trigger-icon"></i>
+                        <input type="hidden" id="taskStart" required>
+                        <div class="custom-calendar-popup" id="startCalendar"></div>
+                    </div>
                 </div>
+
+                <!-- Slutdatum med kompakt skräddarsydd kalenderpopup -->
                 <div class="form-group">
-                    <label for="taskEnd">Slutdatum</label>
-                    <input type="date" id="taskEnd" class="form-control" required>
+                    <label for="taskEndInput">Slutdatum</label>
+                    <div class="date-input-wrapper" id="endWrapper">
+                        <input type="text" id="taskEndInput" class="form-control" placeholder="ÅÅÅÅ-MM-DD" readonly required>
+                        <i class="fa-regular fa-calendar-days calendar-trigger-icon"></i>
+                        <input type="hidden" id="taskEnd" required>
+                        <div class="custom-calendar-popup" id="endCalendar"></div>
+                    </div>
                 </div>
+
                 <div class="form-group">
                     <label for="taskAssignee">Ansvarig</label>
                     <input type="text" id="taskAssignee" class="form-control" placeholder="T.ex. Anna Lind" required>
@@ -360,7 +580,7 @@
                         <option value="ej-startad">Inte startat (Röd)</option>
                     </select>
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 24px;">
+                <div style="display: flex; gap: 10px; margin-top: 18px;">
                     <button type="button" class="btn-secondary" id="closeModalBtn" style="flex:1;">Avbryt</button>
                     <button type="submit" class="btn" style="flex:1;">Spara aktivitet</button>
                 </div>
@@ -368,13 +588,25 @@
         </div>
     </div>
 
+    <!-- Modal för aktivitetsdetaljer -->
+    <div class="modal-overlay" id="taskDetailModal">
+        <div class="modal-card">
+            <h3 id="detailModalTitle"><i class="fa-solid fa-circle-info" style="margin-right: 8px; color: var(--accent-main);"></i> Aktivitetsdetaljer</h3>
+            <div id="detailModalContent" style="margin: 16px 0; font-size: 0.9rem; line-height: 1.7; display: flex; flex-direction: column; gap: 10px;">
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                <button type="button" class="btn" id="closeDetailModalBtn">Stäng</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        const savedUser = localStorage.getItem('zupaviz_user') || 'Rasmus Andersson';
-        const savedRole = localStorage.getItem('zupaviz_role') || 'Enterprise';
+        const savedUser = localStorage.getItem('zupaviz_user') || 'Användare';
+        const savedRole = localStorage.getItem('zupaviz_role') || 'Roll';
         
         document.getElementById('sidebarUserName').textContent = savedUser;
         document.getElementById('sidebarUserRole').textContent = savedRole;
-        document.getElementById('sidebarAvatar').textContent = savedUser.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        document.getElementById('sidebarAvatar').textContent = savedUser !== 'Användare' ? savedUser.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) : 'ZV';
 
         const htmlElement = document.documentElement;
         const themeToggle = document.getElementById('themeToggle');
@@ -388,20 +620,18 @@
             localStorage.setItem('zupaviz_theme', next);
         });
 
-        let tasks = JSON.parse(localStorage.getItem('zupaviz_gantt_tasks')) || [
-            { id: 1, name: 'Q3 Rebranding', project: 'Q3 Rebranding', start: '2026-06-01', end: '2026-08-15', assignee: 'Rasmus A.', status: 'klar' },
-            { id: 2, name: 'App Lansering v2', project: 'App Lansering v2', start: '2026-09-01', end: '2026-09-30', assignee: 'Johan K.', status: 'pagaende' },
-            { id: 3, name: 'Hemsida Optimering', project: 'Hemsida Optimering', start: '2026-05-15', end: '2026-07-01', assignee: 'Sara L.', status: 'klar' },
-            { id: 4, name: 'Marknadsföring Kampanj', project: 'Marknadsföring Kampanj', start: '2026-07-01', end: '2026-10-15', assignee: 'Emma W.', status: 'ej-startad' },
-            { id: 5, name: 'Frontend', project: 'Kund Projekt', start: '2026-06-10', end: '2026-07-20', assignee: 'Neo', status: 'pagaende' }
-        ];
+        let tasks = JSON.parse(localStorage.getItem('zupaviz_gantt_tasks')) || [];
 
         const sidebarList = document.getElementById('ganttSidebarList');
         const rowsContainer = document.getElementById('ganttRowsContainer');
         const projectFilter = document.getElementById('projectFilter');
         const searchInput = document.getElementById('searchInput');
-        const viewModeSelect = document.getElementById('viewMode');
         const headerRow = document.getElementById('ganttHeaderRow');
+
+        const taskDetailModal = document.getElementById('taskDetailModal');
+        const detailModalTitle = document.getElementById('detailModalTitle');
+        const detailModalContent = document.getElementById('detailModalContent');
+        document.getElementById('closeDetailModalBtn').addEventListener('click', () => taskDetailModal.classList.remove('open'));
 
         function getStatusColor(status) {
             switch(status) {
@@ -427,12 +657,30 @@
             }
         }
 
-        function getWeekNumber(d) {
-            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
-            var yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
-            var weekNo = Math.ceil((((d - yearStart) / 86400000) + 1)/7);
-            return weekNo;
+        function updateTaskFormProjects() {
+            const taskProjectSelect = document.getElementById('taskProject');
+            if (!taskProjectSelect) return;
+
+            const savedProjects = JSON.parse(localStorage.getItem('zupaviz_projects')) || [];
+            const currentVal = taskProjectSelect.value;
+            
+            taskProjectSelect.innerHTML = '<option value="" disabled selected>Välj projekt...</option>';
+
+            savedProjects.forEach(proj => {
+                const opt = document.createElement('option');
+                opt.value = proj.name;
+                opt.textContent = proj.name;
+                taskProjectSelect.appendChild(opt);
+            });
+
+            if (savedProjects.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = 'Standardprojekt';
+                opt.textContent = 'Inga projekt hittades (Skapa i Projekt)';
+                taskProjectSelect.appendChild(opt);
+            } else if (Array.from(taskProjectSelect.options).some(o => o.value === currentVal)) {
+                taskProjectSelect.value = currentVal;
+            }
         }
 
         function updateProjectDropdown() {
@@ -448,58 +696,31 @@
             projectFilter.value = projects.includes(currentSelected) ? currentSelected : 'all';
         }
 
-        function getTimelineRange(mode) {
+        function getDynamicTimelineRange() {
+            const globalMonthsNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
             const now = new Date();
-            let start, end;
-            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
+            let startDate = new Date(now.getFullYear(), now.getMonth(), 1); 
+            
+            let maxEndDate = new Date(now.getFullYear() + 1, now.getMonth(), 0);
 
-            if (mode === 'week') {
-                const day = now.getDay();
-                const diffToMonday = now.getDate() - day + (day === 0 ? -6 : 1);
-                start = new Date(now.setDate(diffToMonday));
-                start.setHours(0,0,0,0);
-                end = new Date(start);
-                end.setDate(start.getDate() + 7);
-                
-                const cols = [];
-                for(let i=0; i<7; i++) {
-                    const d = new Date(start);
-                    d.setDate(start.getDate() + i);
-                    cols.push(`${d.getDate()} ${monthNames[d.getMonth()]}`);
+            tasks.forEach(t => {
+                if (t.end) {
+                    const taskEnd = new Date(t.end);
+                    if (taskEnd > maxEndDate) {
+                        maxEndDate = new Date(taskEnd.getFullYear(), taskEnd.getMonth() + 1, 0); 
+                    }
                 }
-                return { start: start.getTime(), end: end.getTime(), columns: cols };
+            });
 
-            } else if (mode === 'month') {
-                start = new Date(now.getFullYear(), now.getMonth(), 1);
-                end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-                
-                let cols = [];
-                let curr = new Date(start);
-                while(curr <= end) {
-                    let w = getWeekNumber(curr);
-                    let label = `v.${w}`;
-                    if (!cols.includes(label)) cols.push(label);
-                    curr.setDate(curr.getDate() + 2);
-                }
-                if(cols.length === 0) cols = [`v.${getWeekNumber(start)}`];
-                
-                return { start: start.getTime(), end: end.getTime(), columns: cols };
-
-            } else if (mode === '6months') {
-                start = new Date(now.getFullYear(), now.getMonth(), 1);
-                let endD = new Date(now.getFullYear(), now.getMonth() + 6, 0);
-                const cols = [];
-                for(let i=0; i<6; i++) {
-                    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-                    cols.push(monthNames[d.getMonth()]);
-                }
-                return { start: start.getTime(), end: endD.getTime(), columns: cols };
-
-            } else {
-                start = new Date(now.getFullYear(), 0, 1);
-                let endD = new Date(now.getFullYear(), 11, 31);
-                return { start: start.getTime(), end: endD.getTime(), columns: monthNames };
+            let columns = [];
+            let tempDate = new Date(startDate);
+            
+            while (tempDate <= maxEndDate) {
+                columns.push(`${globalMonthsNames[tempDate.getMonth()]} ${tempDate.getFullYear().toString().slice(-2)}`);
+                tempDate.setMonth(tempDate.getMonth() + 1);
             }
+
+            return { start: startDate.getTime(), end: maxEndDate.getTime(), columns };
         }
 
         function renderGantt() {
@@ -508,8 +729,7 @@
 
             const selectedFilter = projectFilter.value;
             const searchQuery = searchInput.value.toLowerCase();
-            const viewMode = viewModeSelect.value;
-            const range = getTimelineRange(viewMode);
+            const range = getDynamicTimelineRange();
 
             headerRow.style.gridTemplateColumns = `repeat(${range.columns.length}, 1fr)`;
             headerRow.innerHTML = range.columns.map(c => `<div>${c}</div>`).join('');
@@ -526,8 +746,8 @@
             });
 
             if (filteredTasks.length === 0) {
-                sidebarList.innerHTML = `<div class="gantt-task-row-left" style="justify-content:center; color:var(--text-muted);">Inga träffar</div>`;
-                rowsContainer.innerHTML = `<div class="empty-state">Inga aktiviteter matchar den valda vyn eller filtret.</div>`;
+                sidebarList.innerHTML = `<div class="gantt-task-row-left" style="justify-content:center; color:var(--text-muted);">Inga aktiviteter</div>`;
+                rowsContainer.innerHTML = `<div class="empty-state">Inga aktiviteter hittades i den valda tidsperioden. Klicka på "Lägg till aktivitet" för att lägga till nya.</div>`;
                 return;
             }
 
@@ -578,11 +798,21 @@
 
                 rightRow.innerHTML = `
                     ${gridLinesHTML}
-                    <div class="gantt-bar" style="left: ${leftPercent}%; width: ${widthPercent}%; background-color: ${statusColor};" title="${task.name} (${task.start} till ${task.end}) - Status: ${statusText} - Ansvarig: ${task.assignee}">
-                        <span class="gantt-bar-title">${task.name}</span>
-                        <span class="gantt-bar-assignee">${task.assignee}</span>
-                    </div>
+                    <div class="gantt-bar" style="left: ${leftPercent}%; width: ${widthPercent}%; background-color: ${statusColor};"></div>
                 `;
+
+                const barElement = rightRow.querySelector('.gantt-bar');
+                barElement.addEventListener('click', () => {
+                    detailModalTitle.innerHTML = `<i class="fa-solid fa-circle-info" style="margin-right: 8px; color: var(--accent-main);"></i> ${task.name}`;
+                    detailModalContent.innerHTML = `
+                        <div><strong>Projekt / Kategori:</strong> ${task.project}</div>
+                        <div><strong>Startdatum:</strong> ${task.start}</div>
+                        <div><strong>Slutdatum:</strong> ${task.end}</div>
+                        <div><strong>Ansvarig:</strong> ${task.assignee}</div>
+                        <div><strong>Status:</strong> ${statusText}</div>
+                    `;
+                    taskDetailModal.classList.add('open');
+                });
 
                 const rowWrapper = document.createElement('div');
                 rowWrapper.className = 'gantt-row-wrapper';
@@ -593,10 +823,116 @@
 
         projectFilter.addEventListener('change', renderGantt);
         searchInput.addEventListener('input', renderGantt);
-        viewModeSelect.addEventListener('change', renderGantt);
+
+        // --- Skräddarsydd Kalenderlogik ---
+        function initCustomCalendar(wrapperId, inputId, hiddenId, popupId) {
+            const wrapper = document.getElementById(wrapperId);
+            const textInput = document.getElementById(inputId);
+            const hiddenInput = document.getElementById(hiddenId);
+            const popup = document.getElementById(popupId);
+
+            let currentDate = new Date();
+            let selectedDateStr = '';
+
+            function renderCalendar(year, month) {
+                const monthNames = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
+                const daysName = ['Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'];
+
+                let firstDayIndex = new Date(year, month, 1).getDay();
+                firstDayIndex = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
+                const totalDays = new Date(year, month + 1, 0).getDate();
+                const prevTotalDays = new Date(year, month, 0).getDate();
+
+                let html = `
+                    <div class="cal-header">
+                        <button type="button" class="cal-prev"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span>${monthNames[month]} ${year}</span>
+                        <button type="button" class="cal-next"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="cal-weekdays">
+                        ${daysName.map(d => `<div>${d}</div>`).join('')}
+                    </div>
+                    <div class="cal-grid">
+                `;
+
+                for (let i = firstDayIndex; i > 0; i--) {
+                    let d = prevTotalDays - i + 1;
+                    html += `<div class="cal-day muted">${d}</div>`;
+                }
+
+                const todayStr = new Date().toISOString().split('T')[0];
+                for (let i = 1; i <= totalDays; i++) {
+                    let mFormatted = String(month + 1).padStart(2, '0');
+                    let dFormatted = String(i).padStart(2, '0');
+                    let fullStr = `${year}-${mFormatted}-${dFormatted}`;
+
+                    let isToday = fullStr === todayStr ? 'today' : '';
+                    let isSelected = fullStr === selectedDateStr ? 'selected' : '';
+
+                    html += `<div class="cal-day ${isToday} ${isSelected}" data-date="${fullStr}">${i}</div>`;
+                }
+
+                let totalCells = firstDayIndex + totalDays;
+                let remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+                for (let i = 1; i <= remainingCells; i++) {
+                    html += `<div class="cal-day muted">${i}</div>`;
+                }
+
+                html += `</div>`;
+                popup.innerHTML = html;
+
+                popup.querySelector('.cal-prev').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    currentDate.setMonth(currentDate.getMonth() - 1);
+                    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+                });
+
+                popup.querySelector('.cal-next').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    currentDate.setMonth(currentDate.getMonth() + 1);
+                    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+                });
+
+                popup.querySelectorAll('.cal-day:not(.muted)').forEach(dayEl => {
+                    dayEl.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectedDateStr = dayEl.getAttribute('data-date');
+                        hiddenInput.value = selectedDateStr;
+                        textInput.value = selectedDateStr;
+                        popup.classList.remove('open');
+                        renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+                    });
+                });
+            }
+
+            wrapper.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.custom-calendar-popup').forEach(p => {
+                    if (p !== popup) p.classList.remove('open');
+                });
+                popup.classList.toggle('open');
+                if (popup.classList.contains('open')) {
+                    if (hiddenInput.value) {
+                        let parts = hiddenInput.value.split('-');
+                        currentDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                    }
+                    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+                }
+            });
+        }
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.custom-calendar-popup').forEach(p => p.classList.remove('open'));
+        });
+
+        initCustomCalendar('startWrapper', 'taskStartInput', 'taskStart', 'startCalendar');
+        initCustomCalendar('endWrapper', 'taskEndInput', 'taskEnd', 'endCalendar');
 
         const modal = document.getElementById('taskModal');
-        document.getElementById('openModalBtn').addEventListener('click', () => modal.classList.add('open'));
+        document.getElementById('openModalBtn').addEventListener('click', () => {
+            updateTaskFormProjects();
+            modal.classList.add('open');
+        });
         document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
 
         document.getElementById('taskForm').addEventListener('submit', (e) => {
@@ -623,8 +959,11 @@
             renderGantt();
             modal.classList.remove('open');
             e.target.reset();
+            document.getElementById('taskStartInput').value = '';
+            document.getElementById('taskEndInput').value = '';
         });
 
+        updateTaskFormProjects();
         updateProjectDropdown();
         renderGantt();
     </script>

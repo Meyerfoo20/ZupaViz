@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="main.css">
     <style>
-        /* Unik CSS specifik för index.html */
         @keyframes portalPulse {
             0% { background-position: 0% 50%; filter: hue-rotate(0deg); }
             50% { background-position: 100% 50%; filter: hue-rotate(15deg); }
@@ -65,7 +64,8 @@
 
         .portal-card {
             background: var(--bg-card);
-            border: 1px solid var(--accent-pop);
+            border: 3px solid var(--border-color);
+            border-top: 4px solid var(--accent-main);
             padding: 48px 40px;
             border-radius: 28px;
             width: 100%;
@@ -151,23 +151,26 @@
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
+            gap: 24px;
             margin-bottom: 24px;
         }
 
+        /* Uppdaterad border-design för metrik- och paneler inspirerad av projekt.html */
         .metric-card {
             background-color: var(--bg-card);
-            border: 1px solid var(--accent-pop);
-            padding: 18px 20px;
-            border-radius: 14px;
-            box-shadow: var(--shadow-card);
+            border: 3px solid var(--border-color);
+            border-top: 4px solid var(--accent-main);
+            padding: 22px 24px;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            transition: all 0.25s ease;
         }
         .metric-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-elevated);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
         }
 
         .metric-content span {
@@ -198,7 +201,18 @@
         .content-grid {
             display: grid;
             grid-template-columns: 2fr 1fr;
-            gap: 20px;
+            gap: 24px;
+        }
+
+        /* Även panelerna får samma ramstruktur */
+        .panel {
+            background-color: var(--bg-card);
+            border: 3px solid var(--border-color);
+            border-top: 4px solid var(--accent-main);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            transition: all 0.25s ease;
         }
 
         .clean-table {
@@ -254,8 +268,9 @@
             height: 100%;
             background: linear-gradient(90deg, var(--accent-main), var(--accent-pop));
             border-radius: 3px;
+            transition: width 0.3s ease;
         }
-        .progress-text { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); min-width: 30px; }
+        .progress-text { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); min-width: 35px; }
 
         .gantt-stack { display: flex; flex-direction: column; gap: 10px; }
         .gantt-row {
@@ -308,7 +323,7 @@
                     <label for="userNameInput">Ditt Namn</label>
                     <div class="input-with-icon">
                         <i class="fa-solid fa-user"></i>
-                        <input type="text" id="userNameInput" class="form-control" placeholder="T.ex. Rasmus Andersson" required>
+                        <input type="text" id="userNameInput" class="form-control" placeholder="T.ex. Anna Lind" required>
                     </div>
                 </div>
                 <div class="form-group">
@@ -337,7 +352,7 @@
                     <li><a href="index.html" class="active"><i class="fa-solid fa-house"></i> <span>Översikt</span></a></li>
                     <li><a href="projekt.html"><i class="fa-solid fa-folder-open"></i> <span>Projekt</span></a></li>
                     <li><a href="gantt.html"><i class="fa-solid fa-chart-line"></i> <span>Gantt-scheman</span></a></li>
-                    <li><a href="#"><i class="fa-solid fa-file-powerpoint"></i> <span>Presentation</span></a></li>
+                    <li><a href="presentation.html"><i class="fa-solid fa-file-powerpoint"></i> <span>Presentation</span></a></li>
                     <li><a href="#"><i class="fa-solid fa-users"></i> <span>Team</span></a></li>
                 </ul>
 
@@ -351,8 +366,8 @@
                 <div class="user-info-wrapper">
                     <div class="avatar" id="sidebarAvatar">AJ</div>
                     <div class="user-meta">
-                        <h5 id="sidebarUserName">Rasmus Andersson</h5>
-                        <p id="sidebarUserRole">Enterprise</p>
+                        <h5 id="sidebarUserName">Användare</h5>
+                        <p id="sidebarUserRole">Roll</p>
                     </div>
                 </div>
                 <button class="logout-btn" id="logoutBtn" title="Logga ut / Byt användare"><i class="fa-solid fa-right-from-bracket"></i></button>
@@ -362,7 +377,7 @@
         <main>
             <header class="main-header">
                 <div class="welcome-text">
-                    <h1 id="mainWelcomeHeading">God dag, Rasmus!</h1>
+                    <h1 id="mainWelcomeHeading">God dag!</h1>
                     <p>Här är en levande överblick av dina aktiva projekt och tidslinjer baserat på Gantt-schemat.</p>
                 </div>
                 <div class="header-actions">
@@ -374,11 +389,11 @@
                 </div>
             </header>
 
-            <!-- Dynamiska Metrik-kort -->
+            <!-- Metrik-kort -->
             <div class="metrics-grid">
                 <div class="metric-card">
                     <div class="metric-content">
-                        <span>Aktiva / Totalt Aktiviteter</span>
+                        <span>Aktiviteter</span>
                         <div class="value" id="metricTotalTasks">0 st</div>
                     </div>
                     <div class="metric-icon"><i class="fa-solid fa-rocket"></i></div>
@@ -392,7 +407,7 @@
                 </div>
                 <div class="metric-card">
                     <div class="metric-content">
-                        <span>Unika ansvariga</span>
+                        <span>Ansvariga</span>
                         <div class="value" id="metricAssignees">0</div>
                     </div>
                     <div class="metric-icon"><i class="fa-solid fa-user-group"></i></div>
@@ -400,10 +415,10 @@
             </div>
 
             <div class="content-grid">
-                <!-- Dynamisk tabell för projekt/aktiviteter -->
+                <!-- Tabell för projekt/aktiviteter -->
                 <div class="panel">
                     <div class="panel-header">
-                        <h3>Aktiviteter & Tidslinjer (Gantt)</h3>
+                        <h3>Aktiviteter</h3>
                         <a href="gantt.html" style="font-size: 0.8rem; color: var(--accent-main); text-decoration: none; font-weight: 700;">Hantera i Gantt →</a>
                     </div>
                     <table class="clean-table">
@@ -413,7 +428,7 @@
                                 <th>Status</th>
                                 <th>Ansvarig</th>
                                 <th>Slutdatum</th>
-                                <th>Tidslinje (Beräknad)</th>
+                                <th>Tidslinje</th>
                             </tr>
                         </thead>
                         <tbody id="dynamicTaskTableBody">
@@ -422,7 +437,7 @@
                     </table>
                 </div>
 
-                <!-- Dynamisk stack för Gantt-sektionen -->
+                <!-- Gantt-sektionen -->
                 <div class="panel" id="gantt-section">
                     <div class="panel-header">
                         <h3>Gantt-scheman (Senaste)</h3>
@@ -459,7 +474,7 @@
             const savedRole = localStorage.getItem('zupaviz_role');
 
             if (savedUser) {
-                updateUI(savedUser, savedRole || 'Enterprise');
+                updateUI(savedUser, savedRole || 'Roll');
                 portalView.classList.remove('active');
                 dashboardView.classList.add('active');
                 loadDashboardData();
@@ -479,18 +494,9 @@
             mainWelcomeHeading.textContent = `God dag, ${name.split(' ')[0]}!`;
         }
 
-        // Funktion som laddar och bygger innehållet baserat på Gantt-schemats data i localStorage
         function loadDashboardData() {
-            // Hämtar samma data som används i gantt.html
-            const tasks = JSON.parse(localStorage.getItem('zupaviz_gantt_tasks')) || [
-                { id: 1, name: 'Q3 Rebranding', project: 'Q3 Rebranding', start: '2026-06-01', end: '2026-08-15', assignee: 'Rasmus A.', status: 'klar' },
-                { id: 2, name: 'App Lansering v2', project: 'App Lansering v2', start: '2026-09-01', end: '2026-09-30', assignee: 'Johan K.', status: 'pagaende' },
-                { id: 3, name: 'Hemsida Optimering', project: 'Hemsida Optimering', start: '2026-05-15', end: '2026-07-01', assignee: 'Sara L.', status: 'klar' },
-                { id: 4, name: 'Marknadsföring Kampanj', project: 'Marknadsföring Kampanj', start: '2026-07-01', end: '2026-10-15', assignee: 'Emma W.', status: 'ej-startad' },
-                { id: 5, name: 'Frontend', project: 'Kund Projekt', start: '2026-06-10', end: '2026-07-20', assignee: 'Neo', status: 'pagaende' }
-            ];
+            const tasks = JSON.parse(localStorage.getItem('zupaviz_gantt_tasks')) || [];
 
-            // 1. Beräkna mätvärden (metrics)
             const totalTasks = tasks.length;
             const completedTasks = tasks.filter(t => t.status === 'klar').length;
             const uniqueAssignees = [...new Set(tasks.map(t => t.assignee))].length;
@@ -499,62 +505,80 @@
             document.getElementById('metricCompletedTasks').textContent = `${completedTasks} / ${totalTasks}`;
             document.getElementById('metricAssignees').textContent = uniqueAssignees;
 
-            // 2. Fyll tabellen dynamiskt
             const tableBody = document.getElementById('dynamicTaskTableBody');
             tableBody.innerHTML = '';
 
-            tasks.forEach(task => {
-                // Skapa snygga status-badges baserat på status
-                let badgeClass = 'planning';
-                let badgeText = 'Ej startad';
-                if (task.status === 'klar') {
-                    badgeClass = 'active';
-                    badgeText = 'Klar';
-                } else if (task.status === 'pagaende') {
-                    badgeClass = 'review';
-                    badgeText = 'Pågående';
-                }
+            if (tasks.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">Inga aktiviteter tillagda ännu.</td></tr>`;
+            } else {
+                const todayMs = new Date().setHours(0, 0, 0, 0);
 
-                // Beräkna enkelt progress-procent baserat på datum om man vill, eller ge riktvärden
-                // Här sätter vi en enkel tidslinjeberäkning baserat på dagens datum eller fast progress per status
-                let progressPercent = 0;
-                if (task.status === 'klar') progressPercent = 100;
-                else if (task.status === 'pagaende') progressPercent = 50;
-                else progressPercent = 10;
+                tasks.forEach(task => {
+                    let badgeClass = 'planning';
+                    let badgeText = 'Ej startad';
+                    if (task.status === 'klar') {
+                        badgeClass = 'active';
+                        badgeText = 'Klar';
+                    } else if (task.status === 'pagaende') {
+                        badgeClass = 'review';
+                        badgeText = 'Pågående';
+                    }
 
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${task.name}</strong><br><small style="color:var(--text-muted);">${task.project}</small></td>
-                    <td><span class="status-badge ${badgeClass}">${badgeText}</span></td>
-                    <td>${task.assignee}</td>
-                    <td>${task.end}</td>
-                    <td>
-                        <div class="progress-container">
-                            <div class="progress-bar"><div class="progress-fill" style="width: ${progressPercent}%;"></div></div>
-                            <span class="progress-text">${progressPercent}%</span>
-                        </div>
-                    </td>
-                `;
-                tableBody.appendChild(tr);
-            });
+                    const taskStartMs = new Date(task.start).setHours(0, 0, 0, 0);
+                    const taskEndMs = new Date(task.end).setHours(0, 0, 0, 0);
 
-            // 3. Fyll Gantt-stacken i högerspalten dynamiskt
+                    let progressPercent = 0;
+                    if (task.status === 'klar') {
+                        progressPercent = 100;
+                    } else if (taskEndMs > taskStartMs) {
+                        const totalDuration = taskEndMs - taskStartMs;
+                        const elapsedDuration = todayMs - taskStartMs;
+                        
+                        if (elapsedDuration <= 0) {
+                            progressPercent = 0;
+                        } else if (elapsedDuration >= totalDuration) {
+                            progressPercent = 100;
+                        } else {
+                            progressPercent = Math.round((elapsedDuration / totalDuration) * 100);
+                        }
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${task.name}</strong><br><small style="color:var(--text-muted);">${task.project}</small></td>
+                        <td><span class="status-badge ${badgeClass}">${badgeText}</span></td>
+                        <td>${task.assignee}</td>
+                        <td>${task.end}</td>
+                        <td>
+                            <div class="progress-container" title="Start: ${task.start} | Slut: ${task.end}">
+                                <div class="progress-bar"><div class="progress-fill" style="width: ${progressPercent}%;"></div></div>
+                                <span class="progress-text">${progressPercent}%</span>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+
             const ganttStack = document.getElementById('dynamicGanttStack');
             ganttStack.innerHTML = '';
 
-            // Visa upp till de 3 senaste/första aktiviteterna
-            tasks.slice(0, 3).forEach(task => {
-                const row = document.createElement('div');
-                row.className = 'gantt-row';
-                row.innerHTML = `
-                    <div class="gantt-row-info">
-                        <h4>${task.name}</h4>
-                        <p>${task.project} (${task.start} → ${task.end})</p>
-                    </div>
-                    <a href="gantt.html" class="btn btn-sm"><i class="fa-solid fa-arrow-right"></i></a>
-                `;
-                ganttStack.appendChild(row);
-            });
+            if (tasks.length === 0) {
+                ganttStack.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 10px;">Inga tidslinjer att visa.</div>`;
+            } else {
+                tasks.slice(0, 3).forEach(task => {
+                    const row = document.createElement('div');
+                    row.className = 'gantt-row';
+                    row.innerHTML = `
+                        <div class="gantt-row-info">
+                            <h4>${task.name}</h4>
+                            <p>${task.project} (${task.start} → ${task.end})</p>
+                        </div>
+                        <a href="gantt.html" class="btn btn-sm"><i class="fa-solid fa-arrow-right"></i></a>
+                    `;
+                    ganttStack.appendChild(row);
+                });
+            }
         }
 
         loginForm.addEventListener('submit', (e) => {

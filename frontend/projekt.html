@@ -9,60 +9,66 @@
     <style>
         .projects-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
         }
 
         .project-card {
             background-color: var(--bg-card);
             border: 3px solid var(--border-color);
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: var(--shadow-card);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
             overflow: hidden;
-            transition: transform 0.2s, box-shadow 0.2s;
-            border-top: 3px solid var(--accent-main); /* Ändrat till top border som indikerar snittstatus */
+            transition: all 0.25s ease;
+            border-top: 3px solid var(--accent-main);
         }
 
         .project-card:hover {
             transform: translateY(-4px);
-            box-shadow: var(--shadow-elevated);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
         }
 
         .project-card-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
+            gap: 12px;
         }
 
         .project-title {
-            font-size: 1.15rem;
-            font-weight: 800;
+            font-size: 1.2rem;
+            font-weight: 700;
             color: var(--text-main);
-            margin-bottom: 4px;
+            letter-spacing: -0.3px;
         }
 
         .project-desc {
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             color: var(--text-muted);
-            line-height: 1.5;
-            margin-bottom: 20px;
+            line-height: 1.6;
+            margin-bottom: 24px;
         }
 
         .project-meta-section {
             border-top: 1px solid var(--border-color);
-            padding-top: 16px;
+            padding-top: 20px;
             margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
         .meta-group {
-            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .meta-label {
@@ -70,9 +76,7 @@
             text-transform: uppercase;
             font-weight: 700;
             color: var(--text-muted);
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-            display: block;
+            letter-spacing: 0.8px;
         }
 
         .team-avatars {
@@ -85,13 +89,13 @@
             font-size: 0.75rem;
             background: var(--bg-alt);
             border: 1px solid var(--border-color);
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 20px;
             color: var(--text-main);
             font-weight: 500;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .gantt-link-box {
@@ -99,20 +103,21 @@
             align-items: center;
             justify-content: space-between;
             background: var(--bg-alt);
-            padding: 10px 14px;
-            border-radius: 10px;
+            padding: 12px 16px;
+            border-radius: 12px;
             border: 1px solid var(--border-color);
-            margin-top: 16px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: var(--text-main);
             text-decoration: none;
+            transition: all 0.2s ease;
         }
 
         .gantt-link-box:hover {
             border-color: var(--accent-main);
             background: var(--accent-light);
             color: var(--accent-main);
+            transform: translateX(2px);
         }
 
         .toolbar-projects {
@@ -121,32 +126,61 @@
             align-items: center;
             gap: 15px;
             flex-wrap: wrap;
-            margin-bottom: 6px;
+            margin-bottom: 10px;
         }
 
         .search-input {
-            padding: 9px 14px;
+            padding: 10px 16px;
             background: var(--bg-alt);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 12px;
             color: var(--text-main);
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             outline: none;
-            width: 260px;
+            width: 280px;
+            transition: all 0.2s;
         }
         .search-input:focus {
             border-color: var(--accent-main);
+            box-shadow: 0 0 0 3px var(--accent-light);
         }
 
-        /* Status badges baserade på snitt */
         .status-badge-custom {
-            font-size: 0.7rem;
-            padding: 4px 10px;
+            font-size: 0.68rem;
+            padding: 5px 12px;
             border-radius: 20px;
             font-weight: 700;
             text-transform: uppercase;
             color: white;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            white-space: nowrap;
+        }
+
+        .tasks-preview-box {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-row-mini {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .task-row-mini:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .task-row-mini:first-child {
+            padding-top: 0;
         }
     </style>
 </head>
@@ -164,7 +198,7 @@
                 <li><a href="index.html"><i class="fa-solid fa-house"></i> <span>Översikt</span></a></li>
                 <li><a href="projekt.html" class="active"><i class="fa-solid fa-folder-open"></i> <span>Projekt</span></a></li>
                 <li><a href="gantt.html"><i class="fa-solid fa-chart-line"></i> <span>Gantt-scheman</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-file-powerpoint"></i> <span>Presentation</span></a></li>
+                <li><a href="presentation.html"><i class="fa-solid fa-file-powerpoint"></i> <span>Presentation</span></a></li>
                 <li><a href="#"><i class="fa-solid fa-users"></i> <span>Team</span></a></li>
             </ul>
 
@@ -178,8 +212,8 @@
             <div class="user-info-wrapper">
                 <div class="avatar" id="sidebarAvatar">RA</div>
                 <div class="user-meta">
-                    <h5 id="sidebarUserName">Rasmus Andersson</h5>
-                    <p id="sidebarUserRole">Enterprise</p>
+                    <h5 id="sidebarUserName">Användare</h5>
+                    <p id="sidebarUserRole">Roll</p>
                 </div>
             </div>
             <button class="logout-btn" id="logoutBtn" title="Logga ut"><i class="fa-solid fa-right-from-bracket"></i></button>
@@ -189,8 +223,8 @@
     <main>
         <header class="main-header">
             <div class="welcome-text">
-                <h1>Projektarkiv</h1>
-                <p>Översikt över alla aktiva projekt, dess beskrivningar, resurser och tillhörande tidslinjer.</p>
+                <h1>Projekt</h1>
+                <p>Översikt över aktiva projekt, teammedlemmar, tidslinjer och statusspårning.</p>
             </div>
             <div class="header-actions">
                 <button class="theme-btn" id="themeToggle" aria-label="Byggtema">
@@ -223,13 +257,9 @@
                 </div>
                 <div class="form-group">
                     <label for="projTeam">Teammedlemmar (separera med komma)</label>
-                    <input type="text" id="projTeam" class="form-control" placeholder="T.ex. Rasmus A., Anna L." required>
+                    <input type="text" id="projTeam" class="form-control" placeholder="T.ex. Anna Lind, Erik Berg" required>
                 </div>
-                <div class="form-group">
-                    <label for="projGantt">Tillhörande Gantt / Tidslinje</label>
-                    <input type="text" id="projGantt" class="form-control" placeholder="T.ex. Q4 Rebranding Schema" required>
-                </div>
-                <div style="display: flex; gap: 10px; margin-top: 24px;">
+                <div style="display: flex; gap: 12px; margin-top: 28px;">
                     <button type="button" class="btn-secondary" id="closeModalBtn" style="flex:1;">Avbryt</button>
                     <button type="submit" class="btn" style="flex:1;">Spara projekt</button>
                 </div>
@@ -238,12 +268,12 @@
     </div>
 
     <script>
-        const savedUser = localStorage.getItem('zupaviz_user') || 'Rasmus Andersson';
-        const savedRole = localStorage.getItem('zupaviz_role') || 'Enterprise';
+        const savedUser = localStorage.getItem('zupaviz_user') || 'Användare';
+        const savedRole = localStorage.getItem('zupaviz_role') || 'Roll';
         
         document.getElementById('sidebarUserName').textContent = savedUser;
         document.getElementById('sidebarUserRole').textContent = savedRole;
-        document.getElementById('sidebarAvatar').textContent = savedUser.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        document.getElementById('sidebarAvatar').textContent = savedUser !== 'Användare' ? savedUser.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) : 'ZV';
 
         const htmlElement = document.documentElement;
         const themeToggle = document.getElementById('themeToggle');
@@ -257,159 +287,203 @@
             localStorage.setItem('zupaviz_theme', next);
         });
 
-        let projectsData = JSON.parse(localStorage.getItem('zupaviz_projects')) || [
-            {
-                id: 1,
-                name: 'Q3 Rebranding',
-                description: 'Fullständig visuell och digital omprofilering inför Q3. Involverar nya riktlinjer, färgpaletter och marknadsföringsmaterial.',
-                team: ['Rasmus A.', 'Johan K.', 'Emma W.'],
-                ganttName: 'Q3 Rebranding Schema'
-            },
-            {
-                id: 2,
-                name: 'App Lansering v2',
-                description: 'Utveckling och driftsättning av den nya versionen av mobil- och webbapplikationen med förbättrad prestanda.',
-                team: ['Johan K.', 'Neo', 'Sara L.'],
-                ganttName: 'App Lansering & Sprintar'
-            },
-            {
-                id: 3,
-                name: 'Hemsida Optimering',
-                description: 'Fokus på sökmotoroptimering (SEO), laddtider och tillgänglighetsanpassning för att öka konverteringsgraden.',
-                team: ['Sara L.', 'Rasmus A.'],
-                ganttName: 'SEO & Webboptimering'
-            },
-            {
-                id: 4,
-                name: 'Marknadsföring Kampanj',
-                description: 'Digitala annonskampanjer i sociala medier och sökmotorer för att driva trafik till den nya plattformen.',
-                team: ['Emma W.', 'Johan K.'],
-                ganttName: 'Marknadsföring Tidslinje'
-            },
-            {
-                id: 5,
-                name: 'Kund Projekt',
-                description: 'Skräddarsydd frontend-leverans och integration mot extern kunds befintliga API-lösningar.',
-                team: ['Neo', 'Rasmus A.'],
-                ganttName: 'Kundtidslinje Frontend'
-            }
-        ];
-
+        const modal = document.getElementById('projectModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const projectForm = document.getElementById('projectForm');
         const gridContainer = document.getElementById('projectsGrid');
         const searchInput = document.getElementById('projectSearch');
 
-        // Funktion som räknar ut snittstatus baserat på tillhörande Gantt-aktiviteter
-        function calculateProjectStatus(projectName) {
-            const allTasks = JSON.parse(localStorage.getItem('zupaviz_gantt_tasks')) || [];
-            const projTasks = allTasks.filter(t => t.project.toLowerCase() === projectName.toLowerCase());
+        let projectsData = JSON.parse(localStorage.getItem('zupaviz_projects')) || [];
 
-            if (projTasks.length === 0) {
-                return { text: 'Inga aktiviteter', color: '#94a3b8', score: -1 };
-            }
-
-            const scoreMap = { 'klar': 2, 'pagaende': 1, 'ej-startad': 0 };
-            let totalScore = 0;
-
-            projTasks.forEach(t => {
-                totalScore += (scoreMap[t.status] !== undefined ? scoreMap[t.status] : 1);
-            });
-
-            const avg = totalScore / projTasks.length;
-
-            if (avg >= 1.5) {
-                return { text: 'Klar', color: '#10b981', score: avg };
-            } else if (avg >= 0.5) {
-                return { text: 'Pågående', color: '#f59e0b', score: avg };
-            } else {
-                return { text: 'Ej startat', color: '#ef4444', score: avg };
+        function getTaskStatusColor(status) {
+            switch(status) {
+                case 'klar': return '#10b981';
+                case 'pagaende': return '#f59e0b';
+                case 'ej-startad': return '#ef4444';
+                default: return '#ef4444';
             }
         }
 
-        function renderProjects(filterText = '') {
+        function getProjectData(projectName) {
+            const allTasks = JSON.parse(localStorage.getItem('zupaviz_gantt_tasks')) || [];
+            const projectTasks = allTasks.filter(t => t.project === projectName);
+
+            if (projectTasks.length === 0) {
+                return { 
+                    text: 'Ej startad', 
+                    badgeColor: '#ef4444', 
+                    borderColor: '#ef4444', 
+                    tasks: [] 
+                };
+            }
+
+            let completedCount = 0;
+            let startedCount = 0;
+
+            projectTasks.forEach(task => {
+                const status = (task.status || '').toLowerCase();
+                const isCompleted = status === 'klar' || status === 'completed';
+                const isStarted = status === 'pagaende' || status === 'in_progress' || isCompleted;
+
+                if (isCompleted) completedCount++;
+                if (isStarted) startedCount++;
+            });
+
+            const total = projectTasks.length;
+            let text = 'Ej startad';
+            let badgeColor = '#ef4444';
+            let borderColor = '#ef4444';
+
+            if (completedCount === total) {
+                text = 'Klar';
+                badgeColor = '#10b981';
+                borderColor = '#10b981';
+            } else if (startedCount > 0) {
+                text = 'Påbörjat';
+                badgeColor = '#f59e0b';
+                borderColor = '#f59e0b';
+            }
+
+            return { text, badgeColor, borderColor, tasks: projectTasks };
+        }
+
+        function renderProjects(filter = '') {
+            if (!gridContainer) return;
             gridContainer.innerHTML = '';
 
             const filtered = projectsData.filter(p => 
-                p.name.toLowerCase().includes(filterText.toLowerCase()) || 
-                p.description.toLowerCase().includes(filterText.toLowerCase())
+                p.name.toLowerCase().includes(filter.toLowerCase()) || 
+                p.description.toLowerCase().includes(filter.toLowerCase())
             );
 
             if (filtered.length === 0) {
-                gridContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">Inga projekt matchade sökningen.</div>`;
+                gridContainer.innerHTML = '<p style="color: var(--text-muted); grid-column: 1/-1; padding: 20px 0;">Inga sparade projekt hittades. Klicka på "Nytt projekt" för att skapa ett.</p>';
                 return;
             }
 
-            filtered.forEach(proj => {
+            filtered.forEach(project => {
                 const card = document.createElement('div');
                 card.className = 'project-card';
-
-                const statusInfo = calculateProjectStatus(proj.name);
                 
-                // Sätt topp-kantlinjen (border-top) till projektets snittfärg[cite: 5]
-                card.style.borderTopColor = statusInfo.color;
+                const pData = getProjectData(project.name);
+                card.style.borderTop = `4px solid ${pData.borderColor}`;
+                
+                const teamTags = project.team.map(member => `<span class="team-tag"><i class="fa-solid fa-user" style="font-size:0.65rem; color: var(--accent-main);"></i> ${escapeHtml(member)}</span>`).join('');
 
-                const teamHtml = proj.team.map(member => `<span class="team-tag"><i class="fa-solid fa-user" style="font-size: 0.65rem; color: var(--accent-main);"></i> ${member}</span>`).join('');
+                let tasksHtml = '';
+                if (pData.tasks.length > 0) {
+                    const taskItems = pData.tasks.map(t => {
+                        const dotColor = getTaskStatusColor(t.status);
+                        const statusLabel = t.status === 'klar' ? 'Klar' : t.status === 'pagaende' ? 'Pågående' : 'Ej startad';
+                        return `
+                            <div class="task-row-mini">
+                                <span style="display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <span style="width: 7px; height: 7px; border-radius: 50%; background-color: ${dotColor}; flex-shrink: 0;"></span>
+                                    <span style="color: var(--text-main); font-weight: 600;">${escapeHtml(t.name)}</span>
+                                </span>
+                                <span style="color: var(--text-muted); font-size: 0.7rem; font-weight: 500;">${escapeHtml(t.assignee || '')} &bull; ${statusLabel}</span>
+                            </div>
+                        `;
+                    }).join('');
+
+                    tasksHtml = `
+                        <div class="tasks-preview-box">
+                            <span class="meta-label">Aktiviteter (${pData.tasks.length})</span>
+                            <div style="display: flex; flex-direction: column; max-height: 130px; overflow-y: auto; padding-right: 2px;">
+                                ${taskItems}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                let timelineLinkHtml = '';
+                if (pData.tasks.length > 0) {
+                    timelineLinkHtml = `
+                        <a href="gantt.html" class="gantt-link-box">
+                            <span><i class="fa-solid fa-chart-line" style="margin-right: 8px; color: var(--accent-main);"></i> Visa Gantt-schema</span>
+                            <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem; color: var(--text-muted);"></i>
+                        </a>
+                    `;
+                }
 
                 card.innerHTML = `
                     <div>
                         <div class="project-card-header">
                             <div>
-                                <h3 class="project-title">${proj.name}</h3>
+                                <h3 class="project-title">${escapeHtml(project.name)}</h3>
                             </div>
-                            <span class="status-badge-custom" style="background-color: ${statusInfo.color};">${statusInfo.text}</span>
+                            <span class="status-badge-custom" style="background-color: ${pData.badgeColor};">${pData.text}</span>
                         </div>
-                        <p class="project-desc">${proj.description}</p>
+                        <p class="project-desc">${escapeHtml(project.description)}</p>
                     </div>
-
                     <div class="project-meta-section">
                         <div class="meta-group">
                             <span class="meta-label">Teammedlemmar</span>
-                            <div class="team-avatars">
-                                ${teamHtml}
-                            </div>
+                            <div class="team-avatars">${teamTags}</div>
                         </div>
-
-                        <a href="gantt.html" class="gantt-link-box">
-                            <span><i class="fa-solid fa-chart-gantt" style="margin-right: 6px; color: var(--accent-main);"></i> ${proj.ganttName}</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
+                        ${tasksHtml}
+                        ${timelineLinkHtml}
                     </div>
                 `;
                 gridContainer.appendChild(card);
             });
         }
 
-        searchInput.addEventListener('input', (e) => {
-            renderProjects(e.target.value);
-        });
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.toString().replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
 
-        const modal = document.getElementById('projectModal');
-        document.getElementById('openModalBtn').addEventListener('click', () => modal.classList.add('open'));
-        document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+        if (openModalBtn) {
+            openModalBtn.addEventListener('click', () => modal.classList.add('open'));
+        }
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', () => modal.classList.remove('open'));
+        }
 
-        document.getElementById('projectForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('projName').value;
-            const description = document.getElementById('projDesc').value;
-            const teamInput = document.getElementById('projTeam').value;
-            const ganttName = document.getElementById('projGantt').value;
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                renderProjects(e.target.value);
+            });
+        }
 
-            const teamArray = teamInput.split(',').map(item => item.trim()).filter(Boolean);
+        if (projectForm) {
+            projectForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('projName').value.trim();
+                const description = document.getElementById('projDesc').value.trim();
+                const teamInput = document.getElementById('projTeam').value.trim();
 
-            const newProject = {
-                id: Date.now(),
-                name,
-                description,
-                team: teamArray.length > 0 ? teamArray : ['Rasmus A.'],
-                ganttName: ganttName || 'Standard Tidslinje'
-            };
+                if (!name) return;
 
-            projectsData.push(newProject);
-            localStorage.setItem('zupaviz_projects', JSON.stringify(projectsData));
+                const teamArray = teamInput ? teamInput.split(',').map(item => item.trim()).filter(Boolean) : ['Användare'];
 
-            renderProjects();
-            modal.classList.remove('open');
-            e.target.reset();
-        });
+                const newProject = {
+                    id: Date.now(),
+                    name,
+                    description,
+                    team: teamArray
+                };
+
+                let currentProjects = JSON.parse(localStorage.getItem('zupaviz_projects')) || [];
+                currentProjects.push(newProject);
+                
+                try {
+                    localStorage.setItem('zupaviz_projects', JSON.stringify(currentProjects));
+                    projectsData = currentProjects; 
+                    renderProjects();
+                    projectForm.reset();
+                    modal.classList.remove('open');
+                } catch (error) {
+                    console.error("Kunde inte spara till localStorage:", error);
+                    alert("Kunde inte spara projektet.");
+                }
+            });
+        }
 
         renderProjects();
     </script>
