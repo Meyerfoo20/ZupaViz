@@ -13,7 +13,6 @@
             color: var(--text-main);
         }
 
-        /* --- System & Layout CSS ---[cite: 1] */
         .gantt-container {
             background-color: var(--bg-card);
             border: 3px solid var(--border-color);
@@ -41,7 +40,6 @@
             flex-wrap: wrap;
         }
 
-        /* --- Dropdown-fält & Sökfält ---[cite: 1] */
         .filter-select, .search-input {
             padding: 10px 16px;
             background: var(--bg-alt);
@@ -63,12 +61,13 @@
 
         .gantt-wrapper {
             display: flex;
-            border: 1px solid var(--border-color);
+            border: 2px solid var(--border-color);
             border-radius: 12px;
             overflow: hidden;
             background: var(--bg-card);
             width: 100%;
             position: relative;
+            border-top: 2px solid var(--accent-main);
         }
 
         .gantt-sidebar {
@@ -149,6 +148,11 @@
             box-sizing: border-box;
             background: var(--bg-alt);
             border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .gantt-task-row-left:hover {
+            background: var(--bg-card);
         }
         .gantt-task-row-left:last-child {
             border-bottom: none;
@@ -232,7 +236,6 @@
             width: 100%;
         }
 
-        /* --- Kompakt & Snygg Popup / Modal CSS --- */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -516,7 +519,7 @@
 
             <div class="gantt-wrapper">
                 <div class="gantt-sidebar">
-                    <div class="gantt-sidebar-header">Aktivitet / Resurs</div>
+                    <div class="gantt-sidebar-header">Aktiviteter</div>
                     <div class="gantt-sidebar-list" id="ganttSidebarList"></div>
                 </div>
 
@@ -530,7 +533,7 @@
         </div>
     </main>
 
-    <!-- Kompakt Modal för ny aktivitet -->
+    <!-- Modal för ny aktivitet -->
     <div class="modal-overlay" id="taskModal">
         <div class="modal-card">
             <h3><i class="fa-solid fa-calendar-plus" style="margin-right: 8px; color: var(--accent-main);"></i> Lägg till ny aktivitet</h3>
@@ -540,13 +543,12 @@
                     <input type="text" id="taskName" class="form-control" placeholder="T.ex. UI Design v2" required>
                 </div>
                 <div class="form-group">
-                    <label for="taskProject">Projekt / Kategori</label>
+                    <label for="taskProject">Projekt</label>
                     <select id="taskProject" class="form-control filter-select" style="width: 100%;" required>
                         <!-- Hämtas dynamiskt från projekt.html via localStorage[cite: 1] -->
                     </select>
                 </div>
                 
-                <!-- Startdatum med kompakt skräddarsydd kalenderpopup -->
                 <div class="form-group">
                     <label for="taskStartInput">Startdatum</label>
                     <div class="date-input-wrapper" id="startWrapper">
@@ -557,7 +559,6 @@
                     </div>
                 </div>
 
-                <!-- Slutdatum med kompakt skräddarsydd kalenderpopup -->
                 <div class="form-group">
                     <label for="taskEndInput">Slutdatum</label>
                     <div class="date-input-wrapper" id="endWrapper">
@@ -588,15 +589,60 @@
         </div>
     </div>
 
-    <!-- Modal för aktivitetsdetaljer -->
-    <div class="modal-overlay" id="taskDetailModal">
+    <!-- Redigeringsmodal för befintlig aktivitet -->
+    <div class="modal-overlay" id="editTaskModal">
         <div class="modal-card">
-            <h3 id="detailModalTitle"><i class="fa-solid fa-circle-info" style="margin-right: 8px; color: var(--accent-main);"></i> Aktivitetsdetaljer</h3>
-            <div id="detailModalContent" style="margin: 16px 0; font-size: 0.9rem; line-height: 1.7; display: flex; flex-direction: column; gap: 10px;">
-            </div>
-            <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
-                <button type="button" class="btn" id="closeDetailModalBtn">Stäng</button>
-            </div>
+            <h3><i class="fa-solid fa-pen-to-square" style="margin-right: 8px; color: var(--accent-main);"></i> Redigera aktivitet</h3>
+            <form id="editTaskForm">
+                <input type="hidden" id="editTaskId">
+                <div class="form-group">
+                    <label for="editTaskName">Aktivitetsnamn</label>
+                    <input type="text" id="editTaskName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="editTaskProject">Projekt</label>
+                    <select id="editTaskProject" class="form-control filter-select" style="width: 100%;" required>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editTaskStartInput">Startdatum</label>
+                    <div class="date-input-wrapper" id="editStartWrapper">
+                        <input type="text" id="editTaskStartInput" class="form-control" placeholder="ÅÅÅÅ-MM-DD" readonly required>
+                        <i class="fa-regular fa-calendar-days calendar-trigger-icon"></i>
+                        <input type="hidden" id="editTaskStart" required>
+                        <div class="custom-calendar-popup" id="editStartCalendar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskEndInput">Slutdatum</label>
+                    <div class="date-input-wrapper" id="editEndWrapper">
+                        <input type="text" id="editTaskEndInput" class="form-control" placeholder="ÅÅÅÅ-MM-DD" readonly required>
+                        <i class="fa-regular fa-calendar-days calendar-trigger-icon"></i>
+                        <input type="hidden" id="editTaskEnd" required>
+                        <div class="custom-calendar-popup" id="editEndCalendar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskAssignee">Ansvarig</label>
+                    <input type="text" id="editTaskAssignee" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="editTaskStatus">Status</label>
+                    <select id="editTaskStatus" class="form-control filter-select" style="width: 100%;" required>
+                        <option value="klar">Klar (Grön)</option>
+                        <option value="pagaende">Pågående (Gul)</option>
+                        <option value="ej-startad">Inte startat (Röd)</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 18px;">
+                    <button type="button" class="btn-secondary" id="closeEditModalBtn" style="flex:1;">Avbryt</button>
+                    <button type="button" class="btn-secondary" id="deleteTaskBtn" style="background: #ef4444; color: white; border-color: #ef4444; flex:0.7;" title="Ta bort aktivitet">Radera</button>
+                    <button type="submit" class="btn" style="flex:1;">Spara</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -628,10 +674,8 @@
         const searchInput = document.getElementById('searchInput');
         const headerRow = document.getElementById('ganttHeaderRow');
 
-        const taskDetailModal = document.getElementById('taskDetailModal');
-        const detailModalTitle = document.getElementById('detailModalTitle');
-        const detailModalContent = document.getElementById('detailModalContent');
-        document.getElementById('closeDetailModalBtn').addEventListener('click', () => taskDetailModal.classList.remove('open'));
+        const editTaskModal = document.getElementById('editTaskModal');
+        document.getElementById('closeEditModalBtn').addEventListener('click', () => editTaskModal.classList.remove('open'));
 
         function getStatusColor(status) {
             switch(status) {
@@ -657,29 +701,29 @@
             }
         }
 
-        function updateTaskFormProjects() {
-            const taskProjectSelect = document.getElementById('taskProject');
-            if (!taskProjectSelect) return;
+        function populateProjectSelect(selectElementId) {
+            const selectEl = document.getElementById(selectElementId);
+            if (!selectEl) return;
 
             const savedProjects = JSON.parse(localStorage.getItem('zupaviz_projects')) || [];
-            const currentVal = taskProjectSelect.value;
+            const currentVal = selectEl.value;
             
-            taskProjectSelect.innerHTML = '<option value="" disabled selected>Välj projekt...</option>';
+            selectEl.innerHTML = '<option value="" disabled selected>Välj projekt...</option>';
 
             savedProjects.forEach(proj => {
                 const opt = document.createElement('option');
                 opt.value = proj.name;
                 opt.textContent = proj.name;
-                taskProjectSelect.appendChild(opt);
+                selectEl.appendChild(opt);
             });
 
             if (savedProjects.length === 0) {
                 const opt = document.createElement('option');
                 opt.value = 'Standardprojekt';
                 opt.textContent = 'Inga projekt hittades (Skapa i Projekt)';
-                taskProjectSelect.appendChild(opt);
-            } else if (Array.from(taskProjectSelect.options).some(o => o.value === currentVal)) {
-                taskProjectSelect.value = currentVal;
+                selectEl.appendChild(opt);
+            } else if (Array.from(selectEl.options).some(o => o.value === currentVal)) {
+                selectEl.value = currentVal;
             }
         }
 
@@ -723,6 +767,24 @@
             return { start: startDate.getTime(), end: maxEndDate.getTime(), columns };
         }
 
+        function openEditModal(task) {
+            document.getElementById('editTaskId').value = task.id;
+            document.getElementById('editTaskName').value = task.name;
+            
+            populateProjectSelect('editTaskProject');
+            document.getElementById('editTaskProject').value = task.project;
+
+            document.getElementById('editTaskStart').value = task.start;
+            document.getElementById('editTaskStartInput').value = task.start;
+            document.getElementById('editTaskEnd').value = task.end;
+            document.getElementById('editTaskEndInput').value = task.end;
+
+            document.getElementById('editTaskAssignee').value = task.assignee;
+            document.getElementById('editTaskStatus').value = task.status;
+
+            editTaskModal.classList.add('open');
+        }
+
         function renderGantt() {
             sidebarList.innerHTML = '';
             rowsContainer.innerHTML = '';
@@ -746,7 +808,7 @@
             });
 
             if (filteredTasks.length === 0) {
-                sidebarList.innerHTML = `<div class="gantt-task-row-left" style="justify-content:center; color:var(--text-muted);">Inga aktiviteter</div>`;
+                sidebarList.innerHTML = `<div class="gantt-task-row-left" style="justify-content:center; color:var(--text-muted); cursor:default;">Inga aktiviteter</div>`;
                 rowsContainer.innerHTML = `<div class="empty-state">Inga aktiviteter hittades i den valda tidsperioden. Klicka på "Lägg till aktivitet" för att lägga till nya.</div>`;
                 return;
             }
@@ -761,7 +823,7 @@
                 leftRow.className = 'gantt-task-row-left';
                 leftRow.innerHTML = `
                     <div class="task-info-left">
-                        <div class="task-color-dot" style="background-color: ${statusColor}" title="Status: ${statusText}. Klicka för att ändra." data-id="${task.id}"></div>
+                        <div class="task-color-dot" style="background-color: ${statusColor}" title="Status: ${statusText}. Klicka för att cykla status." data-id="${task.id}"></div>
                         <div style="overflow: hidden;">
                             <div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${task.name}">${task.name}</div>
                             <div style="font-size: 0.75rem; color: var(--text-muted);">${task.project}</div>
@@ -774,6 +836,10 @@
                 dotElement.addEventListener('click', (e) => {
                     e.stopPropagation();
                     toggleTaskStatus(task.id);
+                });
+
+                leftRow.addEventListener('click', () => {
+                    openEditModal(task);
                 });
 
                 sidebarList.appendChild(leftRow);
@@ -798,20 +864,12 @@
 
                 rightRow.innerHTML = `
                     ${gridLinesHTML}
-                    <div class="gantt-bar" style="left: ${leftPercent}%; width: ${widthPercent}%; background-color: ${statusColor};"></div>
+                    <div class="gantt-bar" style="left: ${leftPercent}%; width: ${widthPercent}%; background-color: ${statusColor};" title="Klicka för att redigera: ${task.name}"></div>
                 `;
 
                 const barElement = rightRow.querySelector('.gantt-bar');
                 barElement.addEventListener('click', () => {
-                    detailModalTitle.innerHTML = `<i class="fa-solid fa-circle-info" style="margin-right: 8px; color: var(--accent-main);"></i> ${task.name}`;
-                    detailModalContent.innerHTML = `
-                        <div><strong>Projekt / Kategori:</strong> ${task.project}</div>
-                        <div><strong>Startdatum:</strong> ${task.start}</div>
-                        <div><strong>Slutdatum:</strong> ${task.end}</div>
-                        <div><strong>Ansvarig:</strong> ${task.assignee}</div>
-                        <div><strong>Status:</strong> ${statusText}</div>
-                    `;
-                    taskDetailModal.classList.add('open');
+                    openEditModal(task);
                 });
 
                 const rowWrapper = document.createElement('div');
@@ -867,7 +925,7 @@
                     let fullStr = `${year}-${mFormatted}-${dFormatted}`;
 
                     let isToday = fullStr === todayStr ? 'today' : '';
-                    let isSelected = fullStr === selectedDateStr ? 'selected' : '';
+                    let isSelected = fullStr === hiddenInput.value ? 'selected' : '';
 
                     html += `<div class="cal-day ${isToday} ${isSelected}" data-date="${fullStr}">${i}</div>`;
                 }
@@ -925,12 +983,17 @@
             document.querySelectorAll('.custom-calendar-popup').forEach(p => p.classList.remove('open'));
         });
 
+        // Initiera kalendrar för Skapa-modal
         initCustomCalendar('startWrapper', 'taskStartInput', 'taskStart', 'startCalendar');
         initCustomCalendar('endWrapper', 'taskEndInput', 'taskEnd', 'endCalendar');
 
+        // Initiera kalendrar för Redigera-modal
+        initCustomCalendar('editStartWrapper', 'editTaskStartInput', 'editTaskStart', 'editStartCalendar');
+        initCustomCalendar('editEndWrapper', 'editTaskEndInput', 'editTaskEnd', 'editEndCalendar');
+
         const modal = document.getElementById('taskModal');
         document.getElementById('openModalBtn').addEventListener('click', () => {
-            updateTaskFormProjects();
+            populateProjectSelect('taskProject');
             modal.classList.add('open');
         });
         document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
@@ -963,7 +1026,48 @@
             document.getElementById('taskEndInput').value = '';
         });
 
-        updateTaskFormProjects();
+        // Spara ändringar i redigeringsmodalen
+        document.getElementById('editTaskForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById('editTaskId').value);
+            const name = document.getElementById('editTaskName').value;
+            const project = document.getElementById('editTaskProject').value;
+            const start = document.getElementById('editTaskStart').value;
+            const end = document.getElementById('editTaskEnd').value;
+            const assignee = document.getElementById('editTaskAssignee').value;
+            const status = document.getElementById('editTaskStatus').value;
+
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex !== -1) {
+                tasks[taskIndex] = {
+                    id,
+                    name,
+                    project,
+                    start,
+                    end,
+                    assignee,
+                    status
+                };
+                localStorage.setItem('zupaviz_gantt_tasks', JSON.stringify(tasks));
+                updateProjectDropdown();
+                renderGantt();
+                editTaskModal.classList.remove('open');
+            }
+        });
+
+        // Ta bort aktivitet från redigeringsvyn
+        document.getElementById('deleteTaskBtn').addEventListener('click', () => {
+            const id = Number(document.getElementById('editTaskId').value);
+            if (confirm('Är du säker på att du vill ta bort denna aktivitet?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                localStorage.setItem('zupaviz_gantt_tasks', JSON.stringify(tasks));
+                updateProjectDropdown();
+                renderGantt();
+                editTaskModal.classList.remove('open');
+            }
+        });
+
+        populateProjectSelect('taskProject');
         updateProjectDropdown();
         renderGantt();
     </script>
